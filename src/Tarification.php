@@ -8,8 +8,8 @@ use InvalidArgumentException;
 final class Tarification
 {
     /**
-     * Retourne le coefficient de saison pour une nuit :
-     * 100 = basse saison, 120 = moyenne saison, 150 = haute saison.
+     * R5 : coefficient de saison d'une nuit.
+     * Retourne 100, 120 ou 150.
      */
     public function pourcentageSaison(string $nuit): int
     {
@@ -19,11 +19,9 @@ final class Tarification
             throw new InvalidArgumentException('La date de la nuit est invalide.');
         }
 
-        // Le format MM-JJ permet de comparer les périodes qui traversent l'année.
         $moisJour = $date->format('m-d');
 
-        // Haute saison : du 15 juillet au 15 septembre inclus,
-        // et du 15 décembre au 5 janvier inclus.
+        // Haute saison : 15 juillet–15 septembre et 15 décembre–5 janvier.
         if (
             ($moisJour >= '07-15' && $moisJour <= '09-15')
             || $moisJour >= '12-15'
@@ -32,8 +30,7 @@ final class Tarification
             return 150;
         }
 
-        // Moyenne saison : du 1er mai au 14 juillet inclus,
-        // et du 16 septembre au 30 novembre inclus.
+        // Moyenne saison : 1er mai–14 juillet et 16 septembre–30 novembre.
         if (
             ($moisJour >= '05-01' && $moisJour <= '07-14')
             || ($moisJour >= '09-16' && $moisJour <= '11-30')
@@ -41,7 +38,42 @@ final class Tarification
             return 120;
         }
 
-        // Les dates restantes sont en basse saison.
         return 100;
+    }
+
+    /**
+     * R6 : retourne 120( majorée 20% ) le vendredi/samedi, sinon 100.
+     */
+    public function pourcentageWeekend(string $nuit): int
+    {
+        $date = Dates::lire($nuit);
+
+        if ($date === null) {
+            throw new InvalidArgumentException('La date de la nuit est invalide.');
+        }
+
+        // ISO : lundi = 1, vendredi = 5, samedi = 6, dimanche = 7.
+        $jourSemaine = (int) $date->format('N');
+
+        return in_array($jourSemaine, [5, 6], true) ? 120 : 100;
+    }
+
+    /**
+     * R7 : prix d'une nuit selon le prix de base, la saison et le weekend.
+     * Arrondi à l'entier le plus proche.
+     */
+    public function prixNuit(int $prixBase, string $nuit): int
+    {
+        if ($prixBase < 0) {
+            throw new InvalidArgumentException('Le prix de base ne peut pas être négatif.');
+        }
+
+        $saison = $this->pourcentageSaison($nuit);
+        $weekend = $this->pourcentageWeekend($nuit);
+
+        return intdiv(
+            $prixBase * $saison * $weekend + 5000,
+            10000
+        );
     }
 }

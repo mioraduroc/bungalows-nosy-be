@@ -78,12 +78,14 @@ $s = $saisie;
   <table>
     <tr>
       <th>Nuit</th>
-      <th>Coefficient</th>
+      <th>Saison</th>
+      <th>Week-end</th>
     </tr>
-    <?php foreach ($resultat['saison'] as [$nuit, $pourcentage]): ?>
+    <?php foreach ($resultat['saison'] as [$nuit, $pourcentageSaison, $pourcentageWeekend]): ?>
       <tr>
         <td><?= $e($nuit) ?></td>
-        <td><?= $e($pourcentage) ?> %</td>
+        <td><?= $e($pourcentageSaison) ?> %</td>
+        <td><?= $e($pourcentageWeekend) ?> %</td>
       </tr>
     <?php endforeach; ?>
   </table>

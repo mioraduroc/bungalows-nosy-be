@@ -42,6 +42,13 @@
 | 12 | R5 | Nuit du 5 janvier 2027 | Coefficient haute saison : 150 % | Requête `curl`, résultat affiché dans « Saison par nuit » |
 | 13 | R5 | Nuits aux bornes des saisons : 6 janvier, 30 avril, 1er mai, 14 et 15 juillet, 15 et 16 septembre, 30 novembre, 1er et 14 décembre | Respectivement 100 %, 100 %, 120 %, 120 %, 150 %, 150 %, 120 %, 120 %, 100 %, 100 % | Requêtes `curl`, coefficients affichés par nuit |
 | 14 | R5 | Nuit du 15 décembre 2027 | Coefficient haute saison : 150 % | Requête `curl`, résultat affiché dans « Saison par nuit » |
+| 15 | R6 | Vanille, nuit du jeudi 4 février 2027 | Basse saison 100 %, semaine 100 %, prix 180 000 Ar | Résultat `curl` affiché : 180 000 Ar |
+| 16 | R6 | Vanille, nuit du vendredi 5 février 2027 | Basse saison 100 %, week-end 120 %, prix 216 000 Ar | Résultat `curl` affiché : 216 000 Ar |
+| 17 | R6 | Vanille, nuit du samedi 6 février 2027 | Basse saison 100 %, week-end 120 %, prix 216 000 Ar | Résultat `curl` affiché : 216 000 Ar |
+
+### Calcul R6 avec les prix de base du jeu de données
+
+Dans `seed.sql`, Vanille a un prix de base de 180 000 Ar par nuit. Le prix est calculé avec `prix de base × coefficient saison × coefficient week-end / 10 000`, puis arrondi à l'ariary le plus proche. Ainsi, jeudi 4 février : `180 000 × 100 × 100 / 10 000 = 180 000 Ar`. Vendredi 5 février et samedi 6 février : `180 000 × 100 × 120 / 10 000 = 216 000 Ar`. Pour une nuit haute saison un vendredi, comme le 16 juillet : `180 000 × 150 × 120 / 10 000 = 324 000 Ar`.
 
 ## Réponses aux questions
 
