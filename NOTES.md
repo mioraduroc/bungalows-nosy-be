@@ -19,6 +19,7 @@
 - `src/Model/ReservationRepository.php` : accès SQL à la liste des réservations avec le nom du bungalow.
 - `src/Model/DisponibiliteRepository.php` : compte en une requête SQL préparée les réservations confirmées et les fermetures qui chevauchent la demande.
 - `src/Disponibilite.php` : service qui transforme le nombre de conflits du repository en résultat disponible/indisponible.
+- `src/Tarification.php` : service R5 qui attribue à chaque nuit un coefficient de saison (100 %, 120 % ou 150 %).
 - `src/ValidationDemande.php` : règles R1, R3 et R4 sur les dates, adultes, enfants, capacité et durée.
 - `src/Dates.php` : lecture stricte des dates, écarts et listes de nuits.
 - `app/views/accueil.php` : affichage HTML uniquement.
@@ -38,6 +39,9 @@
 | 9 | R2 | Séjour Ylang du 16 au 18 janvier 2027, après un départ le 16 | Accepté : aucune nuit commune | À vérifier avec le jeu d'essai R2 du sujet |
 | 10 | R2 | Vanille du 2 au 4 mars 2027, pendant la fermeture | Refus : période fermée | À vérifier avec le jeu d'essai R2 du sujet |
 | 11 | R2 | Vanille du 8 au 10 mars 2027, à partir du jour de réouverture | Accepté : aucune nuit de fermeture commune | À vérifier avec le jeu d'essai R2 du sujet |
+| 12 | R5 | Nuit du 5 janvier 2027 | Coefficient haute saison : 150 % | Requête `curl`, résultat affiché dans « Saison par nuit » |
+| 13 | R5 | Nuits aux bornes des saisons : 6 janvier, 30 avril, 1er mai, 14 et 15 juillet, 15 et 16 septembre, 30 novembre, 1er et 14 décembre | Respectivement 100 %, 100 %, 120 %, 120 %, 150 %, 150 %, 120 %, 120 %, 100 %, 100 % | Requêtes `curl`, coefficients affichés par nuit |
+| 14 | R5 | Nuit du 15 décembre 2027 | Coefficient haute saison : 150 % | Requête `curl`, résultat affiché dans « Saison par nuit » |
 
 ## Réponses aux questions
 

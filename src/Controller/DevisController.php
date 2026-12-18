@@ -10,6 +10,7 @@ use Bungalows\Model\BungalowRepository;
 use Bungalows\Model\DisponibiliteRepository;
 use Bungalows\Model\ReservationRepository;
 use Bungalows\ValidationDemande;
+use Bungalows\Tarification;
 use Flight;
 
 final class DevisController
@@ -81,6 +82,23 @@ final class DevisController
             }
         }
 
+        // R5 : détermine le coefficient de saison de chaque nuit.
+        $saisons = [];
+
+        if ($erreurs === []) {
+            $tarification = new Tarification();
+
+            foreach (
+                Dates::nuits($saisie['arrivee'], $saisie['depart'])
+                as $nuit
+            ) {
+                $saisons[] = [
+                    $nuit,
+                    $tarification->pourcentageSaison($nuit),
+                ];
+            }
+        }
+
         $lignes = $erreurs === []
             ? [['Contrôles R1, R2, R3 et R4', 'Demande acceptable']]
             : [];
@@ -92,6 +110,7 @@ final class DevisController
                 'erreurs' => $erreurs,
                 'lignes' => $lignes,
                 'detail' => [],
+                'saison' => $saisons,
                 'reservable' => false,
             ],
         ]);
