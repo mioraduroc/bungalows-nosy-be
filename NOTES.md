@@ -45,6 +45,11 @@
 | 15 | R6 | Vanille, nuit du jeudi 4 février 2027 | Basse saison 100 %, semaine 100 %, prix 180 000 Ar | Résultat `curl` affiché : 180 000 Ar |
 | 16 | R6 | Vanille, nuit du vendredi 5 février 2027 | Basse saison 100 %, week-end 120 %, prix 216 000 Ar | Résultat `curl` affiché : 216 000 Ar |
 | 17 | R6 | Vanille, nuit du samedi 6 février 2027 | Basse saison 100 %, week-end 120 %, prix 216 000 Ar | Résultat `curl` affiché : 216 000 Ar |
+| 18 | R7 | Vanille, 24–27 décembre 2027 (3 nuits) | Refus : période de fêtes, minimum 5 nuits | Résultat `curl` : message « au moins 5 nuits » |
+| 19 | R7 | Vanille, 14–16 juillet 2027 (2 nuits) | Refus : nuit du 15 juillet en haute saison, minimum 3 nuits | Résultat `curl` : message « au moins 3 nuits » |
+| 20 | R7 | Vanille, 20–23 décembre 2027 (3 nuits) | Accepté : basse saison, minimum 1 nuit | Résultat `curl` : demande acceptable |
+| 21 | R7 | Vanille, 24–29 décembre 2027 (5 nuits) | Accepté : durée minimale de fêtes atteinte | Résultat `curl` : demande acceptable |
+| 22 | R7 | Vanille, 15–18 juillet 2027 (3 nuits) | Accepté : durée minimale de haute saison atteinte | Résultat `curl` : demande acceptable |
 
 ### Calcul R6 avec les prix de base du jeu de données
 

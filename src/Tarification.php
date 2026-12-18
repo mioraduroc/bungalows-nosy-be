@@ -58,10 +58,10 @@ final class Tarification
         return in_array($jourSemaine, [5, 6], true) ? 120 : 100;
     }
 
-    /**
-     * R7 : prix d'une nuit selon le prix de base, la saison et le weekend.
-     * Arrondi à l'entier le plus proche.
-     */
+/**
+ * R6 : prix d'une nuit selon le prix de base, la saison et le week-end.
+ * Arrondi à l'ariary le plus proche.
+ */
     public function prixNuit(int $prixBase, string $nuit): int
     {
         if ($prixBase < 0) {
@@ -75,5 +75,33 @@ final class Tarification
             $prixBase * $saison * $weekend + 5000,
             10000
         );
+    }
+
+    /**
+     * R7 : retourne le nombre minimal de nuits pour ce séjour.
+     */
+    public function nuitsMinimum(string $arrivee, string $depart): int
+    {
+        $nuits = Dates::nuits($arrivee, $depart);
+
+        // La période du 24 décembre au 1er janvier inclus
+        // comprend les nuits du 24 au 31 décembre et celle du 1er janvier.
+        foreach ($nuits as $nuit) {
+            $moisJour = Dates::lire($nuit)->format('m-d');
+
+            if ($moisJour >= '12-24' || $moisJour <= '01-01') {
+                return 5;
+            }
+        }
+
+        // Sans nuit de fête, au moins une nuit de haute saison impose 3 nuits.
+        foreach ($nuits as $nuit) {
+            if ($this->pourcentageSaison($nuit) === 150) {
+                return 3;
+            }
+        }
+
+        // Toutes les autres périodes permettent un séjour d'une nuit.
+        return 1;
     }
 }

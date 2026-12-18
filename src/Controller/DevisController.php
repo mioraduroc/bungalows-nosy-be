@@ -82,14 +82,32 @@ final class DevisController
             }
         }
 
-        // R5 : détermine le coefficient de saison de chaque nuit.
-               // R5 et R6 : calcule les coefficients et le prix de chaque nuit.
+        // R7 : vérifie la durée minimale seulement après les contrôles valides
+        // du niveau 1 (dates, bungalow, capacité, durée maximale, disponibilité).
+        $tarification = new Tarification();
+
+        if ($erreurs === []) {
+            $nombreNuits = Dates::ecartJours(
+                $saisie['arrivee'],
+                $saisie['depart']
+            );
+
+            $nuitsMinimum = $tarification->nuitsMinimum(
+                $saisie['arrivee'],
+                $saisie['depart']
+            );
+
+            if ($nombreNuits < $nuitsMinimum) {
+                $erreurs[] = "Ce séjour doit durer au moins {$nuitsMinimum} nuits.";
+            }
+        }
+
+        // R5 et R6 : calcule les coefficients et le prix de chaque nuit.
         $saisons = [];
         $detail = [];
         $sousTotal = 0;
 
         if ($erreurs === [] && $bungalow !== null) {
-            $tarification = new Tarification();
             $prixBase = (int) $bungalow['prix_base'];
 
             foreach (
@@ -117,7 +135,7 @@ final class DevisController
         $lignes = [];
 
         if ($erreurs === []) {
-            $lignes[] = ['Contrôles R1, R2, R3 et R4', 'Demande acceptable'];
+            $lignes[] = ['Contrôles R1 à R7', 'Demande acceptable'];
             $lignes[] = ['Sous-total des nuits (R5 et R6)', $sousTotal];
         }
 
