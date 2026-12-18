@@ -69,7 +69,20 @@ Dans `seed.sql`, Vanille a un prix de base de 180 000 Ar par nuit. Le prix est c
 
 1. Deux périodes se chevauchent si `arrivée1 < départ2` et `arrivée2 < départ1`. Cette condition accepte le départ puis l'arrivée le même jour et refuse une nuit commune. La même condition est appliquée aux réservations confirmées et aux fermetures par la requête du repository R2.
 2. Une arrivée le jour d'un départ est acceptée, car le bungalow devient disponible dès que le client précédent est parti. Exemple : le premier quitte le 16 janvier et le suivant arrive le 16 janvier après son départ.
+3. « Non cumulable » (R10) : le client a droit à la remise, mais on ne les additionne pas, on garde la plus forte. Dans l'exemple C, la fidélité (8 %) est écartée au profit de la longue durée (10 %). « Non applicable » (R9) : en haute saison, la remise de fidélité n'existe pas, même si aucune autre remise ne s'applique (exemple E).
+4. La taxe de séjour n'est comptée que sur les 7 premières nuits et pour les adultes seulement : 2 adultes × 7 nuits × 2 000 Ar = 28 000 Ar, même pour 14 nuits.
 5. Le 14 juillet est en saison moyenne : 13 jours avant, la pénalité est de 30 %. Le 15 juillet est en haute saison : le même délai tombe dans le palier de 70 %, car R14 double les seuils. Seule la nuit d'arrivée détermine le barème.
+6. Avec `DELETE`, la gérante perdrait la trace de la réservation et de son annulation. Deux informations perdues, par exemple : la pénalité retenue et la somme remboursée (on perdrait aussi l'identité du client et la date d'annulation).
+7. Sans verrou, deux clients peuvent se croiser :
+
+   | Étape | Client A | Client B |
+   |---|---|---|
+   | 1 | vérifie : bungalow libre | |
+   | 2 | | vérifie : bungalow libre |
+   | 3 | insère sa réservation | |
+   | 4 | | insère sa réservation : double réservation |
+
+   `BEGIN IMMEDIATE` prend le verrou d'écriture avant la vérification. B ne peut pas commencer sa propre transaction tant que A n'a pas fait `COMMIT` ou `ROLLBACK` : il attend, ou reçoit « database is locked » si l'attente est trop longue. Quand il vérifie enfin, il voit la réservation de A et il est refusé.
 
 ## Table de décision des pénalités d'annulation (R13/R14)
 
