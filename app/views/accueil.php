@@ -73,6 +73,23 @@ $s = $saisie;
       <?php endforeach; ?>
     </table>
   <?php endif; ?>
+<?php if (!empty($resultat['saison'])): ?>
+  <h3>Saison par nuit</h3>
+  <table>
+    <tr>
+      <th>Nuit</th>
+      <th>Saison</th>
+      <th>Week-end</th>
+    </tr>
+    <?php foreach ($resultat['saison'] as [$nuit, $pourcentageSaison, $pourcentageWeekend]): ?>
+      <tr>
+        <td><?= $e($nuit) ?></td>
+        <td><?= $e($pourcentageSaison) ?> %</td>
+        <td><?= $e($pourcentageWeekend) ?> %</td>
+      </tr>
+    <?php endforeach; ?>
+  </table>
+<?php endif; ?>
   <?php if (!empty($resultat['detail'])): ?>
     <details><summary>Détail nuit par nuit</summary>
       <table>

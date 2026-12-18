@@ -17,10 +17,15 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 
 | N° | Date et heure | Niveau | Tâche réalisée | Hash du commit | Jeu d'essai vérifié | Remarque |
 |---|---|---|---|---|---|---|
-| 0 | *(exemple)* 18/12 10h50 | 1 | Contrôle de capacité (R3) | `a1b2c3d` | Vanille 2/5 : refus | Oubli de l'arrondi supérieur, corrigé |
-| 1 | | | | | | |
-| 2 | | | | | | |
-| 3 | | | | | | |
+| 1 | 18/12/2026, 11:30 | 1 | Validation des dates (R1) | 3a1ecc0 | Arrivée passée refusée ; départ égal à l’arrivée refusé ; 30 février refusé en arrivée et en départ ; arrivée le jour simulé acceptée | Les essais confirment R1  |
+| 2 | 18/12/2026, 12:55 | 1 | Contrôles de capacité R3, adulte et durée R4, architecture MVC | fffefed | Vanille 2 adultes / 5 enfants : refus capacité ; 2 / 4 : accepté ; 0 / 1 : refus adulte ; 31 nuits : refus durée ; bungalow 99 : refus inexistant | Séparation des routes, du contrôleur, des repositories et de la validation ; le contrôleur garde les routes courtes |
+| 3 | 18/12/2026, 13:10 | 1 | Correction finale du contrôle adulte R4 | 4c092f5 | Adultes négatifs refusés ; adultes zéro refusés ; syntaxe PHP vérifiée | La validation utilise maintenant `adultes < 1` au lieu de `adultes === 0` |
+| 4 | 18/12/2026, 13:50 | 1 | Disponibilité R2 : réservations confirmées et fermetures | 624abdb | Essais R2 à compléter dans NOTES.md | Une requête SQL paramétrée vérifie les réservations confirmées et les fermetures |
+| 5 | 18/12/2026, 13:52 | 1 | Mise à jour du journal après R2 | 7868804 | Essais R2 à compléter dans NOTES.md | Hash du commit de documentation R2 |
+| 6 | 18/12/2026, 14:45 | 2 | Calcul des coefficients saisonniers R5 | b3c75f7 | Coefficients aux bornes testés avec `curl` à 14:47 : 100 %, 120 % et 150 % conformes | Chaque nuit est classée ; le jour du départ est exclu |
+| 7 | 18/12/2026, 15:15 | 2 | Majoration week-end et calcul du prix par nuit (R6) | 60c2aea | Vanille : jeudi 4 février = 180 000 Ar ; vendredi 5 et samedi 6 février = 216 000 Ar | Le coefficient week-end est 100 % en semaine et 120 % vendredi/samedi ; les essais `curl` correspondent aux résultats attendus |
+| 8 | 18/12/2026, 15:32 | 2 | Contrôle du séjour minimal R7 | f41bf9d | Refus : 3 nuits à Noël et 2 nuits avec une nuit haute saison ; acceptation : 3 nuits en basse saison, 5 nuits à Noël et 3 nuits en haute saison | Les cinq essais `curl` ont donné les résultats attendus |
+| 9 | 18/12/2026, 16:18 | 3 | Calcul des pénalités d'annulation (R13/R14) | a57d510 | Paliers hors saison, seuils haute saison, arrivée du 14 juillet, double annulation et départ refusés | Essais `curl` confirmés conformes aux résultats attendus |
 
 ## Relectures croisées
 
@@ -36,6 +41,17 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 
 | Niveau | Étiquette Git | Hash |
 |---|---|---|
-| 1 | `niveau-1` | |
-| 2 | `niveau-2` | |
+| 1 | `niveau-1` | `7868804` |
+| 2 | `niveau-2` | `b1de1f5` |
 | 3 | `niveau-3` | |
+
+
+
+tester_r5() {
+  arrivee="$1"
+  depart=$(date -d "$arrivee + 1 day" +%F)
+  echo "Test de la nuit du $arrivee"
+  curl -sS -X POST http://localhost:8000/devis \
+    -d "id_bungalow=3&nom_client=Test&email=test%40exemple.mg&arrivee=$arrivee&depart=$depart&adultes=2&enfants=0&jour=2026-12-18"
+  echo
+}
