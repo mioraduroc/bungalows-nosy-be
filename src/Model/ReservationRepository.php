@@ -29,4 +29,18 @@ final class ReservationRepository
 
         return (int) $requete->fetchColumn();
     }
+
+    /** Enregistre une réservation confirmée et retourne son numéro. */
+    public function inserer(array $reservation): int
+    {
+        $requete = $this->db->prepare(
+            'INSERT INTO reservation
+                (id_bungalow, nom_client, email, arrivee, depart, adultes, enfants, net, taxe, verse, cree_le)
+             VALUES
+                (:id_bungalow, :nom_client, :email, :arrivee, :depart, :adultes, :enfants, :net, :taxe, :verse, :cree_le)'
+        );
+        $requete->execute($reservation);
+
+        return (int) $this->db->lastInsertId();
+    }
 }

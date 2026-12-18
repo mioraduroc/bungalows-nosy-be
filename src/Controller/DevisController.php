@@ -11,6 +11,7 @@ use Bungalows\Model\BungalowRepository;
 use Bungalows\Model\DisponibiliteRepository;
 use Bungalows\Model\ReservationRepository;
 use Bungalows\Remise;
+use Bungalows\Reservation;
 use Bungalows\Tarification;
 use Bungalows\TaxeSejour;
 use Bungalows\ValidationDemande;
@@ -28,6 +29,64 @@ final class DevisController
         $saisie = $this->lireDemande();
         $jour = $this->jourDuFormulaire();
 
+        $this->afficherPage([
+            'saisie' => $saisie,
+            'jour' => $jour,
+            'resultat' => $this->calculer($saisie, $jour),
+        ]);
+    }
+
+    public function reserver(): void
+    {
+        $saisie = $this->lireDemande();
+        $jour = $this->jourDuFormulaire();
+
+        // On refait tous les contrôles : les champs cachés du formulaire ne font pas foi.
+        $resultat = $this->calculer($saisie, $jour);
+        $message = null;
+
+        if ($resultat['erreurs'] === [] && ($saisie['nom_client'] === '' || $saisie['email'] === '')) {
+            $resultat['erreurs'][] = 'Le nom et l’email sont obligatoires pour réserver.';
+        } elseif ($resultat['erreurs'] === []) {
+            $id = (new Reservation(Base::ouvrir()))->reserver([
+                'id_bungalow' => $saisie['id_bungalow'],
+                'nom_client' => $saisie['nom_client'],
+                'email' => $saisie['email'],
+                'arrivee' => $saisie['arrivee'],
+                'depart' => $saisie['depart'],
+                'adultes' => $saisie['adultes'],
+                'enfants' => $saisie['enfants'],
+                'net' => $resultat['net'],
+                'taxe' => $resultat['taxe'],
+                'verse' => $resultat['acompte'],
+                'cree_le' => $jour,
+            ]);
+
+            if ($id === null) {
+                $resultat['erreurs'][] =
+                    'Le bungalow est déjà réservé ou fermé pendant cette période.';
+            } else {
+                $message = ['type' => 'ok', 'texte' => "Réservation n° {$id} enregistrée."];
+                $resultat = null;
+            }
+        }
+
+        if ($resultat !== null && $resultat['erreurs'] !== []) {
+            $resultat['lignes'] = [];
+            $resultat['reservable'] = false;
+        }
+
+        $this->afficherPage([
+            'saisie' => $saisie,
+            'jour' => $jour,
+            'resultat' => $resultat,
+            'message' => $message,
+        ]);
+    }
+
+    /** Contrôles R1 à R7 puis devis R5, R6 et R8 à R12. */
+    private function calculer(array $saisie, string $jour): array
+    {
         $validation = new ValidationDemande();
         $erreurs = $validation->validerDateDemande(
             $saisie['arrivee'],
@@ -129,6 +188,7 @@ final class DevisController
 
 
         $lignes = [];
+        $net = $taxe = $acompte = 0;
 
         if ($erreurs === [] && $bungalow !== null) {
             $nombreNuits = count($detail);
@@ -165,17 +225,16 @@ final class DevisController
             ];
         }
 
-        $this->afficherPage([
-            'saisie' => $saisie,
-            'jour' => $jour,
-            'resultat' => [
-                'erreurs' => $erreurs,
-                'lignes' => $lignes,
-                'detail' => $detail,
-                'saison' => $saisons,
-                'reservable' => false,
-            ],
-        ]);
+        return [
+            'erreurs' => $erreurs,
+            'lignes' => $lignes,
+            'detail' => $detail,
+            'saison' => $saisons,
+            'reservable' => $erreurs === [],
+            'net' => $net,
+            'taxe' => $taxe,
+            'acompte' => $acompte,
+        ];
     }
 
     private function lireDemande(): array
