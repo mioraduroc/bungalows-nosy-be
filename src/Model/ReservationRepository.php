@@ -29,4 +29,42 @@ final class ReservationRepository
 
         return (int) $requete->fetchColumn();
     }
+
+    public function trouver(int $id): ?array
+    {
+        $requete = $this->db->prepare(
+            'SELECT * FROM reservation WHERE id = :id'
+        );
+        $requete->execute(['id' => $id]);
+
+        $reservation = $requete->fetch();
+
+        return $reservation === false ? null : $reservation;
+    }
+
+    public function annuler(
+        int $id,
+        int $penalite,
+        int $remboursement,
+        string $dateAnnulation
+    ): bool {
+        $requete = $this->db->prepare(
+            "UPDATE reservation
+            SET statut = 'ANNULEE',
+                penalite = :penalite,
+                remboursement = :remboursement,
+                annulee_le = :annulee_le
+            WHERE id = :id AND statut = 'CONFIRMEE'"
+        );
+
+        $requete->execute([
+            'penalite' => $penalite,
+            'remboursement' => $remboursement,
+            'annulee_le' => $dateAnnulation,
+            'id' => $id,
+        ]);
+
+        return $requete->rowCount() === 1;
+    }
+
 }

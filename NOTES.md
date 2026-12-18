@@ -50,6 +50,16 @@
 | 20 | R7 | Vanille, 20–23 décembre 2027 (3 nuits) | Accepté : basse saison, minimum 1 nuit | Résultat `curl` : demande acceptable |
 | 21 | R7 | Vanille, 24–29 décembre 2027 (5 nuits) | Accepté : durée minimale de fêtes atteinte | Résultat `curl` : demande acceptable |
 | 22 | R7 | Vanille, 15–18 juillet 2027 (3 nuits) | Accepté : durée minimale de haute saison atteinte | Résultat `curl` : demande acceptable |
+| 23 | R13 | Rakoto, annulation le 27 décembre 2026 (14 jours avant) | Pénalité 0 Ar ; remboursement 137 000 Ar ; reste dû 0 Ar | Résultat `curl` conforme |
+| 24 | R13 | Rakoto, annulation le 3 janvier 2027 (7 jours avant) | Pénalité 136 800 Ar ; remboursement 200 Ar ; reste dû 0 Ar | Résultat `curl` conforme |
+| 25 | R13 | Rakoto, annulation le 5 janvier 2027 (5 jours avant) | Pénalité 319 200 Ar ; remboursement 0 Ar ; reste dû 182 200 Ar | Résultat `curl` conforme |
+| 26 | R14 | Vanille, arrivée le 10 août 2027, annulation 28 jours avant | Pénalité 0 Ar ; remboursement 438 000 Ar ; reste dû 0 Ar | Résultat `curl` conforme |
+| 27 | R14 | Même arrivée, annulation 13 jours avant | Pénalité 1 020 600 Ar ; remboursement 0 Ar ; reste dû 582 600 Ar | Résultat `curl` conforme |
+| 28 | R14 | Même arrivée, annulation 4 jours avant | Pénalité 1 020 600 Ar ; remboursement 0 Ar ; reste dû 582 600 Ar | Résultat `curl` conforme |
+| 29 | R14 | Même arrivée, annulation 3 jours avant | Pénalité 1 458 000 Ar ; remboursement 0 Ar ; reste dû 1 020 000 Ar | Résultat `curl` conforme |
+| 30 | R13/R14 | Réservation déjà annulée | Deuxième annulation refusée | Résultat `curl` : « déjà annulée » |
+| 31 | R13/R14 | Annulation le jour du départ | Refusée ; réservation reste confirmée | Résultat `curl` conforme |
+| 32 | R14 | Arrivée le 14 juillet, annulation 13 jours avant | 30 % car la nuit d’arrivée n’est pas haute saison | Résultat `curl` conforme |
 
 ### Calcul R6 avec les prix de base du jeu de données
 
@@ -59,6 +69,16 @@ Dans `seed.sql`, Vanille a un prix de base de 180 000 Ar par nuit. Le prix est c
 
 1. Deux périodes se chevauchent si `arrivée1 < départ2` et `arrivée2 < départ1`. Cette condition accepte le départ puis l'arrivée le même jour et refuse une nuit commune. La même condition est appliquée aux réservations confirmées et aux fermetures par la requête du repository R2.
 2. Une arrivée le jour d'un départ est acceptée, car le bungalow devient disponible dès que le client précédent est parti. Exemple : le premier quitte le 16 janvier et le suivant arrive le 16 janvier après son départ.
+5. Le 14 juillet est en saison moyenne : 13 jours avant, la pénalité est de 30 %. Le 15 juillet est en haute saison : le même délai tombe dans le palier de 70 %, car R14 double les seuils. Seule la nuit d'arrivée détermine le barème.
+
+## Table de décision des pénalités d'annulation (R13/R14)
+
+| Délai avant arrivée | Hors haute saison | Haute saison |
+|---|---:|---:|
+| 14 jours ou plus / 28 jours ou plus | 0 % | 0 % |
+| 7 à 13 jours / 14 à 27 jours | 30 % | 30 % |
+| 2 à 6 jours / 4 à 13 jours | 70 % | 70 % |
+| 0 à 1 jour, arrivée dépassée / 0 à 3 jours, arrivée dépassée | 100 % | 100 % |
 
 ## Bogue le plus instructif
 
