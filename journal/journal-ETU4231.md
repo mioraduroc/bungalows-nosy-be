@@ -24,7 +24,7 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 | 5 | 18/12/2026, 13:52 | 1 | Mise à jour du journal après R2 | 7868804 | Essais R2 à compléter dans NOTES.md | Hash du commit de documentation R2 |
 | 6 | 18/12/2026, 14:45 | 2 | Calcul des coefficients saisonniers R5 | b3c75f7 | Coefficients aux bornes testés avec `curl` à 14:47 : 100 %, 120 % et 150 % conformes | Chaque nuit est classée ; le jour du départ est exclu |
 | 7 | 18/12/2026, 15:15 | 2 | Majoration week-end et calcul du prix par nuit (R6) | 60c2aea | Vanille : jeudi 4 février = 180 000 Ar ; vendredi 5 et samedi 6 février = 216 000 Ar | Le coefficient week-end est 100 % en semaine et 120 % vendredi/samedi ; les essais `curl` correspondent aux résultats attendus |
-| 8 | 18/12/2026, 15:32 | 2 | Contrôle du séjour minimal R7 | À compléter après commit | Refus : 3 nuits à Noël et 2 nuits avec une nuit haute saison ; acceptation : 3 nuits en basse saison, 5 nuits à Noël et 3 nuits en haute saison | Les cinq essais `curl` ont donné les résultats attendus |
+| 8 | 18/12/2026, 15:32 | 2 | Contrôle du séjour minimal R7 | f41bf9d | Refus : 3 nuits à Noël et 2 nuits avec une nuit haute saison ; acceptation : 3 nuits en basse saison, 5 nuits à Noël et 3 nuits en haute saison | Les cinq essais `curl` ont donné les résultats attendus |
 
 ## Relectures croisées
 
