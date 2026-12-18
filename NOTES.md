@@ -7,7 +7,7 @@
 
 | Niveau | Personne A | Personne B |
 |---|---|---|
-| 1 | R1 ,R3,R4 | R2 |
+| 1 | R1, R2, R3, R4 |  |
 | 2 |R5,R6,R7 | R8,R9,R10 |
 | 3 |R13 ,R14 |R9,R15 |
 
@@ -17,6 +17,8 @@
 - `src/Controller/DevisController.php` : lit les requêtes, appelle les règles métier et prépare les données de la vue.
 - `src/Model/BungalowRepository.php` : accès SQL aux bungalows (`tous`, `trouver`).
 - `src/Model/ReservationRepository.php` : accès SQL à la liste des réservations avec le nom du bungalow.
+- `src/Model/DisponibiliteRepository.php` : compte en une requête SQL préparée les réservations confirmées et les fermetures qui chevauchent la demande.
+- `src/Disponibilite.php` : service qui transforme le nombre de conflits du repository en résultat disponible/indisponible.
 - `src/ValidationDemande.php` : règles R1, R3 et R4 sur les dates, adultes, enfants, capacité et durée.
 - `src/Dates.php` : lecture stricte des dates, écarts et listes de nuits.
 - `app/views/accueil.php` : affichage HTML uniquement.
@@ -32,10 +34,14 @@
 | 5 | R4 | 0 adulte | Refus même si des enfants sont présents | Requête `curl` |
 | 6 | R4 | Arrivée 10 février, départ 13 mars | Plus de 30 nuits : refus | Requête `curl` |
 | 7 | R4 / bungalow | Numéro de bungalow 99 | Refus : numéro inexistant | Requête `curl` |
+| 8 | R2 | Séjour Ylang du 13 au 15 janvier 2027, réservation confirmée existante | Refus : une nuit est commune | À vérifier avec le jeu d'essai R2 du sujet |
+| 9 | R2 | Séjour Ylang du 16 au 18 janvier 2027, après un départ le 16 | Accepté : aucune nuit commune | À vérifier avec le jeu d'essai R2 du sujet |
+| 10 | R2 | Vanille du 2 au 4 mars 2027, pendant la fermeture | Refus : période fermée | À vérifier avec le jeu d'essai R2 du sujet |
+| 11 | R2 | Vanille du 8 au 10 mars 2027, à partir du jour de réouverture | Accepté : aucune nuit de fermeture commune | À vérifier avec le jeu d'essai R2 du sujet |
 
 ## Réponses aux questions
 
-1. Deux périodes se chevauchent si `arrivée1 < départ2` et `arrivée2 < départ1`. Cette condition accepte le départ puis l'arrivée le même jour et refuse une nuit commune.
+1. Deux périodes se chevauchent si `arrivée1 < départ2` et `arrivée2 < départ1`. Cette condition accepte le départ puis l'arrivée le même jour et refuse une nuit commune. La même condition est appliquée aux réservations confirmées et aux fermetures par la requête du repository R2.
 2. Une arrivée le jour d'un départ est acceptée, car le bungalow devient disponible dès que le client précédent est parti. Exemple : le premier quitte le 16 janvier et le suivant arrive le 16 janvier après son départ.
 
 ## Bogue le plus instructif

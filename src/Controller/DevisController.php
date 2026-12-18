@@ -5,7 +5,9 @@ namespace Bungalows\Controller;
 
 use Bungalows\Base;
 use Bungalows\Dates;
+use Bungalows\Disponibilite;
 use Bungalows\Model\BungalowRepository;
+use Bungalows\Model\DisponibiliteRepository;
 use Bungalows\Model\ReservationRepository;
 use Bungalows\ValidationDemande;
 use Flight;
@@ -35,8 +37,12 @@ final class DevisController
             && Dates::ecartJours($jour, $saisie['arrivee']) >= 0
             && Dates::ecartJours($saisie['arrivee'], $saisie['depart']) > 0;
 
+        $db = null;
+        $bungalow = null;
+
         if ($datesValides) {
             $db = Base::ouvrir();
+
             $bungalow = (new BungalowRepository($db))->trouver($saisie['id_bungalow']);
 
             if ($bungalow === null) {
@@ -58,8 +64,25 @@ final class DevisController
             }
         }
 
+        if ($datesValides && $bungalow !== null && $erreurs === []) {
+            $disponibilite = new Disponibilite(
+                new DisponibiliteRepository($db)
+            );
+
+            $estDisponible = $disponibilite->estDisponible(
+                $saisie['id_bungalow'],
+                $saisie['arrivee'],
+                $saisie['depart']
+            );
+
+            if (!$estDisponible) {
+                $erreurs[] =
+                    'Le bungalow est déjà réservé ou fermé pendant cette période.';
+            }
+        }
+
         $lignes = $erreurs === []
-            ? [['Contrôles R1, R3 et R4', 'Demande acceptable']]
+            ? [['Contrôles R1, R2, R3 et R4', 'Demande acceptable']]
             : [];
 
         $this->afficherPage([
@@ -76,16 +99,15 @@ final class DevisController
 
     private function lireDemande(): array
     {
-        $d = Flight::request()->data;
-
+        $donnees = Flight::request()->data;
         return [
-            'id_bungalow' => (int) ($d->id_bungalow ?? 0),
-            'nom_client' => trim((string) ($d->nom_client ?? '')),
-            'email' => trim((string) ($d->email ?? '')),
-            'arrivee' => (string) ($d->arrivee ?? ''),
-            'depart' => (string) ($d->depart ?? ''),
-            'adultes' => (int) ($d->adultes ?? 0),
-            'enfants' => (int) ($d->enfants ?? 0),
+            'id_bungalow' => (int) ($donnees->id_bungalow ?? 0),
+            'nom_client' => trim((string) ($donnees->nom_client ?? '')),
+            'email' => trim((string) ($donnees->email ?? '')),
+            'arrivee' => (string) ($donnees->arrivee ?? ''),
+            'depart' => (string) ($donnees->depart ?? ''),
+            'adultes' => (int) ($donnees->adultes ?? 0),
+            'enfants' => (int) ($donnees->enfants ?? 0),
         ];
     }
 
@@ -103,10 +125,10 @@ final class DevisController
     private function afficherPage(array $extra = []): void
     {
         $db = Base::ouvrir();
-
         Flight::render('accueil', $extra + [
             'bungalows' => (new BungalowRepository($db))->tous(),
-            'reservations' => (new ReservationRepository($db))->toutesAvecBungalow(),
+            'reservations' => (new ReservationRepository($db))
+                ->toutesAvecBungalow(),
             'jour' => $this->jourDuFormulaire(),
             'saisie' => [],
             'resultat' => null,
