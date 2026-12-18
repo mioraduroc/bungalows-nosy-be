@@ -1,8 +1,8 @@
 # Journal de bord individuel
 
-**Nom et prénom :** NOM Prénom
-**Numéro étudiant :** ETU0000
-**Binôme avec :** NOM Prénom (ETU0000)
+**Nom et prénom :** TOJO NY NANDRASANA Joe Armando
+**Numéro étudiant :** ETU004196
+**Binôme avec :** DUROC Miora (ETU4231)
 
 ## Mode d'emploi
 
@@ -18,9 +18,9 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 | N° | Date et heure | Niveau | Tâche réalisée | Hash du commit | Jeu d'essai vérifié | Remarque |
 |---|---|---|---|---|---|---|
 | 0 | *(exemple)* 18/12 10h50 | 1 | Contrôle de capacité (R3) | `a1b2c3d` | Vanille 2/5 : refus | Oubli de l'arrondi supérieur, corrigé |
-| 1 | | | | | | |
-| 2 | | | | | | |
-| 3 | | | | | | |
+| 1 | 18/12/2026, 14:44 | 2 | Remise de longue durée (R8) | `8f2a7e7` | Seuils 6, 7, 13, 14 nuits ; montants des exemples B, F et G (essais lancés par l'IA) | Code écrit avec l'IA ; pas encore branché à la page |
+| 2 | 18/12/2026, 14:46 | 2 | Remise de fidélité (R9) | `af13f31` | Données de démonstration : faly 8 %, rakoto 5 %, inconnu 0 % (essais lancés par l'IA) | Code écrit avec l'IA ; la haute saison est reçue en paramètre (R5) |
+| 3 | 18/12/2026, 14:48 | 2 | Choix de la remise la plus forte (R10) | `c7ea24d` | Exemples A, B, C, D, D2, E et F (essais lancés par l'IA) | Code écrit avec l'IA ; le message du commit indique « R1 » au lieu de « R10 » |
 
 ## Relectures croisées
 
