@@ -7,31 +7,40 @@
 
 | Niveau | Personne A | Personne B |
 |---|---|---|
-| 1 | | |
-| 2 | | |
-| 3 | | |
+| 1 | R1 ,R3,R4 | R2 |
+| 2 |R5,R6,R7 | R8,R9,R10 |
+| 3 |R13 ,R14 |R9,R15 |
 
 ## Architecture choisie
 
-Classes créées dans `src/` et rôle de chacune (une ligne par classe).
+- `public/index.php` : bootstrap Flight PHP et déclaration courte des routes HTTP.
+- `src/Controller/DevisController.php` : lit les requêtes, appelle les règles métier et prépare les données de la vue.
+- `src/Model/BungalowRepository.php` : accès SQL aux bungalows (`tous`, `trouver`).
+- `src/Model/ReservationRepository.php` : accès SQL à la liste des réservations avec le nom du bungalow.
+- `src/ValidationDemande.php` : règles R1, R3 et R4 sur les dates, adultes, enfants, capacité et durée.
+- `src/Dates.php` : lecture stricte des dates, écarts et listes de nuits.
+- `app/views/accueil.php` : affichage HTML uniquement.
 
 ## Cas limites repérés (au moins 5)
 
 | N° | Exigence | Cas limite | Décision prise | Comment vérifié |
 |---|---|---|---|---|
-| 1 | | | | |
-
-## Table de décision de l'annulation
-
-| Jours avant l'arrivée | Hors haute saison | Haute saison |
-|---|---|---|
-| | | |
+| 1 | R1 | `2027-02-30` | Refus : seule la date invalide est affichée | Requête `curl` sur les champs arrivée/départ |
+| 2 | R1 | Arrivée = départ | Refus : le départ doit être strictement après l'arrivée | Requête `curl` |
+| 3 | R3 | Vanille, 2 adultes, 5 enfants | 2 + 3 = 5 places : refus pour une capacité de 4 | Requête `curl` |
+| 4 | R3 | Vanille, 2 adultes, 4 enfants | 2 + 2 = 4 places : accepté | Requête `curl` |
+| 5 | R4 | 0 adulte | Refus même si des enfants sont présents | Requête `curl` |
+| 6 | R4 | Arrivée 10 février, départ 13 mars | Plus de 30 nuits : refus | Requête `curl` |
+| 7 | R4 / bungalow | Numéro de bungalow 99 | Refus : numéro inexistant | Requête `curl` |
 
 ## Réponses aux questions
 
-1. 
-2. 
+1. Deux périodes se chevauchent si `arrivée1 < départ2` et `arrivée2 < départ1`. Cette condition accepte le départ puis l'arrivée le même jour et refuse une nuit commune.
+2. Une arrivée le jour d'un départ est acceptée, car le bungalow devient disponible dès que le client précédent est parti. Exemple : le premier quitte le 16 janvier et le suivant arrive le 16 janvier après son départ.
 
 ## Bogue le plus instructif
 
-Cinq lignes : le symptôme, la cause, la correction.
+**Symptôme :** le serveur affichait une ancienne erreur ou ne prenait pas en compte les nouvelles classes.
+**Cause :** l'ancien serveur PHP tournait sur le port 8000 ou le dossier public lancé n'était pas celui du projet.
+**Correction :** arrêter les anciens processus, lancer `php -S localhost:8000 -t public` depuis la racine du projet et vérifier avec `curl`.
+**Leçon :** redémarrer le serveur après une modification d'architecture évite de confondre erreur réelle et ancien processus.

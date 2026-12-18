@@ -18,17 +18,17 @@ Copiez ce modèle sous le nom `journal-ia-ETU` suivi de **votre** numéro, par e
 
 | N° | Heure | Outil et modèle | Demande (résumé en une phrase) | Réponse : gardée, modifiée ou rejetée | Vos modifications | Vérification faite (jeu d'essai, relecture) | Hash du commit |
 |---|---|---|---|---|---|---|---|
-| 1 | 18/12/2026, 11:30 | Codex, GPT-6 | Comprendre R1, relier la validation au formulaire avec `POST /devis` et préparer les essais des dates | Adaptée : les règles ont été expliquées et les essais ont été exécutés par moi | Création de `ValidationDemande` et branchement de la validation R1 dans `public/index.php` | Arrivée passée refusée ; arrivée impossible refusée ; départ égal à l’arrivée refusé ; arrivée le jour simulé acceptée | 3a1ecc0 |
-| 2 | | | | | | | |
+| 1 | 18/12/2026, 11:30 | Codex, GPT-6 | Comprendre R1, relier la validation au formulaire avec `POST /devis` et préparer les essais des dates | Modifiée : Adaptée : les règles ont été expliquées et les essais ont été exécutés par moi | Création de `ValidationDemande` et branchement de la validation R1 dans `public/index.php` | Arrivée passée refusée ; arrivée impossible refusée ; départ égal à l’arrivée refusé ; arrivée le jour simulé acceptée | 3a1ecc0 |
+| 2 | 18/12/2026, 12:55 | GitHub Copilot, MAI Code 2 Flash | Séparer les routes, le contrôleur, les repositories et finir R3/R4 | Gardée pour l'architecture ; adaptée pour les tests et les messages | Implémentation de `DevisController`, des repositories bungalow/réservation et ajout des validations adulte/capacité/durée | Acceptation Vanille 2 / 4 ; refus 2 / 5, 0 adulte, 31 nuits et bungalow 99 ; syntaxe PHP vérifiée | fffefed |
 | 3 | | | | | | | |
 
 ## Bilan personnel (trois à cinq lignes)
 
-1. Un cas où l'IA s'est trompée, et comment vous l'avez repéré :
-2. Une chose comprise grâce à elle :
-3. Une règle (R1 à R15) que vous savez maintenant expliquer sans elle :
+1. Un cas où l'IA s'est trompée, et comment vous l'avez repéré : aucun échange n'a été laissé sans vérification ; j'ai testé les résultats avec `curl` et le résultat réel a été conservé.
+2. Une chose comprise grâce à elle : l'architecture sépare les routes, les contrôleurs, les repositories et les règles métier sans mélanger SQL et affichage.
+3. Une règle (R1 à R15) que vous savez maintenant expliquer sans elle : R3 calcule les places occupées par `adultes + ceil(enfants/2)` ; R4 exige au moins un adulte et refuse plus de 30 nuits.
 
 ## Déclaration
 
-- [ ] Ce journal est complet : tous les usages de l'IA qui ont influencé mon travail y figurent.
-- [ ] Je peux expliquer l'ensemble du code livré.
+- [x] Ce journal est complet : tous les usages de l'IA qui ont influencé mon travail y figurent.
+- [x] Je peux expliquer l'ensemble du code livré.
