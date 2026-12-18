@@ -15,6 +15,7 @@ use Bungalows\Reservation;
 use Bungalows\Tarification;
 use Bungalows\TaxeSejour;
 use Bungalows\ValidationDemande;
+use Bungalows\Annulation;
 use Flight;
 
 final class DevisController
@@ -22,6 +23,78 @@ final class DevisController
     public function accueil(): void
     {
         $this->afficherPage();
+    }
+
+    public function annuler(int $id): void
+    {
+        $donnees = Flight::request()->data;
+        $dateAnnulation = (string) ($donnees->jour ?? date('Y-m-d'));
+
+        $erreurs = [];
+        $db = Base::ouvrir();
+        $reservations = new ReservationRepository($db);
+        $reservation = $reservations->trouver($id);
+
+        if (Dates::lire($dateAnnulation) === null) {
+            $erreurs[] = 'La date d’annulation est invalide.';
+        } elseif ($reservation === null) {
+            $erreurs[] = 'Cette réservation n’existe pas.';
+        } elseif ($reservation['statut'] !== 'CONFIRMEE') {
+            $erreurs[] = 'Cette réservation est déjà annulée.';
+        } elseif ($dateAnnulation >= $reservation['depart']) {
+            $erreurs[] = 'Une réservation ne peut pas être annulée le jour du départ ou après.';
+        }
+
+        if ($erreurs !== []) {
+            $this->afficherPage([
+                'jour' => $dateAnnulation,
+                'message' => [
+                    'type' => 'erreur',
+                    'texte' => implode(' ', $erreurs),
+                ],
+            ]);
+            return;
+        }
+
+        $resultat = (new Annulation())->calculer(
+            $reservation['arrivee'],
+            $dateAnnulation,
+            (int) $reservation['net'],
+            (int) $reservation['verse']
+        );
+
+        $miseAJourEffectuee = $reservations->annuler(
+            $id,
+            $resultat['penalite'],
+            $resultat['remboursement'],
+            $dateAnnulation
+        );
+
+        if (!$miseAJourEffectuee) {
+            $this->afficherPage([
+                'jour' => $dateAnnulation,
+                'message' => [
+                    'type' => 'erreur',
+                    'texte' => 'La réservation a déjà été annulée.',
+                ],
+            ]);
+            return;
+        }
+
+        $texte = sprintf(
+            'Annulation effectuée. Pénalité : %s Ar ; remboursement : %s Ar ; reste dû : %s Ar.',
+            number_format($resultat['penalite'], 0, ',', ' '),
+            number_format($resultat['remboursement'], 0, ',', ' '),
+            number_format($resultat['reste_du'], 0, ',', ' ')
+        );
+
+        $this->afficherPage([
+            'jour' => $dateAnnulation,
+            'message' => [
+                'type' => 'ok',
+                'texte' => $texte,
+            ],
+        ]);
     }
 
     public function devis(): void

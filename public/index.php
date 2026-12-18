@@ -20,7 +20,9 @@ Flight::route('POST /reserver', function (): void {
     (new DevisController())->reserver();
 });
 
-// À AJOUTER PLUS TARD :
-//   POST /annuler/@id    annule une réservation
+Flight::route('POST /annuler/@id', function (string $id): void {
+    (new DevisController())->annuler((int) $id);
+});
+
 
 Flight::start();

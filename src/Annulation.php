@@ -5,27 +5,47 @@ namespace Bungalows;
 
 final class Annulation
 {
-    /**
-     * Pourcentage de pénalité selon le nombre de jours avant l'arrivée.
-     * R14 : si la nuit d'arrivée est en haute saison, les seuils de jours sont doublés.
-     */
-    public function pourcentagePenalite(string $dateAnnulation, string $arrivee): int
-    {
-        $jours = Dates::ecartJours($dateAnnulation, $arrivee);
+    public function calculer(
+        string $arrivee,
+        string $dateAnnulation,
+        int $net,
+        int $verse
+    ): array {
+        $tarification = new Tarification();
 
-        // Seule la nuit d'arrivée compte, pas le reste du séjour.
-        $hauteSaison = (new Tarification())->pourcentageSaison($arrivee) === 150;
-        $facteur = $hauteSaison ? 2 : 1;
+        // R14 : seule la saison de la nuit d'arrivée compte.
+        $hauteSaison = $tarification->pourcentageSaison($arrivee) === 150;
 
-        if ($jours >= 14 * $facteur) {
-            return 0;
+        // Peut être négatif si le client annule après son arrivée.
+        $joursAvant = Dates::ecartJours($dateAnnulation, $arrivee);
+
+        if ($hauteSaison) {
+            // R14 : seuils doublés pour une arrivée en haute saison.
+            $pourcentage = match (true) {
+                $joursAvant >= 28 => 0,
+                $joursAvant >= 14 => 30,
+                $joursAvant >= 4 => 70,
+                default => 100,
+            };
+        } else {
+            $pourcentage = match (true) {
+                $joursAvant >= 14 => 0,
+                $joursAvant >= 7 => 30,
+                $joursAvant >= 2 => 70,
+                default => 100,
+            };
         }
-        if ($jours >= 7 * $facteur) {
-            return 30;
-        }
-        if ($jours >= 2 * $facteur) {
-            return 70;
-        }
-        return 100;
+
+        // Arrondi à l'ariary le plus proche, avec 0,5 arrondi vers le haut.
+        $penalite = intdiv($net * $pourcentage + 50, 100);
+
+        return [
+            'jours_avant' => $joursAvant,
+            'haute_saison' => $hauteSaison,
+            'pourcentage' => $pourcentage,
+            'penalite' => $penalite,
+            'remboursement' => max(0, $verse - $penalite),
+            'reste_du' => max(0, $penalite - $verse),
+        ];
     }
 }
