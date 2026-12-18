@@ -19,6 +19,7 @@
 - `src/Model/ReservationRepository.php` : accès SQL à la liste des réservations avec le nom du bungalow.
 - `src/Model/DisponibiliteRepository.php` : compte en une requête SQL préparée les réservations confirmées et les fermetures qui chevauchent la demande.
 - `src/Disponibilite.php` : service qui transforme le nombre de conflits du repository en résultat disponible/indisponible.
+- `src/Tarification.php` : service R5 qui attribue à chaque nuit un coefficient de saison (100 %, 120 % ou 150 %).
 - `src/ValidationDemande.php` : règles R1, R3 et R4 sur les dates, adultes, enfants, capacité et durée.
 - `src/Dates.php` : lecture stricte des dates, écarts et listes de nuits.
 - `app/views/accueil.php` : affichage HTML uniquement.
@@ -38,6 +39,21 @@
 | 9 | R2 | Séjour Ylang du 16 au 18 janvier 2027, après un départ le 16 | Accepté : aucune nuit commune | À vérifier avec le jeu d'essai R2 du sujet |
 | 10 | R2 | Vanille du 2 au 4 mars 2027, pendant la fermeture | Refus : période fermée | À vérifier avec le jeu d'essai R2 du sujet |
 | 11 | R2 | Vanille du 8 au 10 mars 2027, à partir du jour de réouverture | Accepté : aucune nuit de fermeture commune | À vérifier avec le jeu d'essai R2 du sujet |
+| 12 | R5 | Nuit du 5 janvier 2027 | Coefficient haute saison : 150 % | Requête `curl`, résultat affiché dans « Saison par nuit » |
+| 13 | R5 | Nuits aux bornes des saisons : 6 janvier, 30 avril, 1er mai, 14 et 15 juillet, 15 et 16 septembre, 30 novembre, 1er et 14 décembre | Respectivement 100 %, 100 %, 120 %, 120 %, 150 %, 150 %, 120 %, 120 %, 100 %, 100 % | Requêtes `curl`, coefficients affichés par nuit |
+| 14 | R5 | Nuit du 15 décembre 2027 | Coefficient haute saison : 150 % | Requête `curl`, résultat affiché dans « Saison par nuit » |
+| 15 | R6 | Vanille, nuit du jeudi 4 février 2027 | Basse saison 100 %, semaine 100 %, prix 180 000 Ar | Résultat `curl` affiché : 180 000 Ar |
+| 16 | R6 | Vanille, nuit du vendredi 5 février 2027 | Basse saison 100 %, week-end 120 %, prix 216 000 Ar | Résultat `curl` affiché : 216 000 Ar |
+| 17 | R6 | Vanille, nuit du samedi 6 février 2027 | Basse saison 100 %, week-end 120 %, prix 216 000 Ar | Résultat `curl` affiché : 216 000 Ar |
+| 18 | R7 | Vanille, 24–27 décembre 2027 (3 nuits) | Refus : période de fêtes, minimum 5 nuits | Résultat `curl` : message « au moins 5 nuits » |
+| 19 | R7 | Vanille, 14–16 juillet 2027 (2 nuits) | Refus : nuit du 15 juillet en haute saison, minimum 3 nuits | Résultat `curl` : message « au moins 3 nuits » |
+| 20 | R7 | Vanille, 20–23 décembre 2027 (3 nuits) | Accepté : basse saison, minimum 1 nuit | Résultat `curl` : demande acceptable |
+| 21 | R7 | Vanille, 24–29 décembre 2027 (5 nuits) | Accepté : durée minimale de fêtes atteinte | Résultat `curl` : demande acceptable |
+| 22 | R7 | Vanille, 15–18 juillet 2027 (3 nuits) | Accepté : durée minimale de haute saison atteinte | Résultat `curl` : demande acceptable |
+
+### Calcul R6 avec les prix de base du jeu de données
+
+Dans `seed.sql`, Vanille a un prix de base de 180 000 Ar par nuit. Le prix est calculé avec `prix de base × coefficient saison × coefficient week-end / 10 000`, puis arrondi à l'ariary le plus proche. Ainsi, jeudi 4 février : `180 000 × 100 × 100 / 10 000 = 180 000 Ar`. Vendredi 5 février et samedi 6 février : `180 000 × 100 × 120 / 10 000 = 216 000 Ar`. Pour une nuit haute saison un vendredi, comme le 16 juillet : `180 000 × 150 × 120 / 10 000 = 324 000 Ar`.
 
 ## Réponses aux questions
 
@@ -50,3 +66,7 @@
 **Cause :** l'ancien serveur PHP tournait sur le port 8000 ou le dossier public lancé n'était pas celui du projet.
 **Correction :** arrêter les anciens processus, lancer `php -S localhost:8000 -t public` depuis la racine du projet et vérifier avec `curl`.
 **Leçon :** redémarrer le serveur après une modification d'architecture évite de confondre erreur réelle et ancien processus.
+
+### Vérification de R5 — 18/12/2026 à 14:47 (heure de Madagascar)
+
+Les commandes `curl` ont vérifié les coefficients aux limites des saisons : 5 janvier et 15 décembre à 150 % ; 6 janvier, 30 avril, 1er et 14 décembre à 100 % ; 1er mai, 14 juillet, 16 septembre et 30 novembre à 120 % ; 15 juillet et 15 septembre à 150 %. Les coefficients par nuit se sont affichés comme attendu. La date de départ n'est pas comptée comme une nuit.

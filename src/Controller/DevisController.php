@@ -10,6 +10,7 @@ use Bungalows\Model\BungalowRepository;
 use Bungalows\Model\DisponibiliteRepository;
 use Bungalows\Model\ReservationRepository;
 use Bungalows\ValidationDemande;
+use Bungalows\Tarification;
 use Flight;
 
 final class DevisController
@@ -81,9 +82,62 @@ final class DevisController
             }
         }
 
-        $lignes = $erreurs === []
-            ? [['Contrôles R1, R2, R3 et R4', 'Demande acceptable']]
-            : [];
+        // R7 : vérifie la durée minimale seulement après les contrôles valides
+        // du niveau 1 (dates, bungalow, capacité, durée maximale, disponibilité).
+        $tarification = new Tarification();
+
+        if ($erreurs === []) {
+            $nombreNuits = Dates::ecartJours(
+                $saisie['arrivee'],
+                $saisie['depart']
+            );
+
+            $nuitsMinimum = $tarification->nuitsMinimum(
+                $saisie['arrivee'],
+                $saisie['depart']
+            );
+
+            if ($nombreNuits < $nuitsMinimum) {
+                $erreurs[] = "Ce séjour doit durer au moins {$nuitsMinimum} nuits.";
+            }
+        }
+
+        // R5 et R6 : calcule les coefficients et le prix de chaque nuit.
+        $saisons = [];
+        $detail = [];
+        $sousTotal = 0;
+
+        if ($erreurs === [] && $bungalow !== null) {
+            $prixBase = (int) $bungalow['prix_base'];
+
+            foreach (
+                Dates::nuits($saisie['arrivee'], $saisie['depart'])
+                as $nuit
+            ) {
+                $pourcentageSaison = $tarification->pourcentageSaison($nuit);
+                $pourcentageWeekend = $tarification->pourcentageWeekend($nuit);
+                $prix = $tarification->prixNuit($prixBase, $nuit);
+
+                // Données utilisées par le tableau saisonnier.
+                $saisons[] = [
+                    $nuit,
+                    $pourcentageSaison,
+                    $pourcentageWeekend,
+                ];
+
+                // Données utilisées par le détail des prix.
+                $detail[] = [$nuit, $prix];
+                $sousTotal += $prix;
+            }
+        }
+
+
+        $lignes = [];
+
+        if ($erreurs === []) {
+            $lignes[] = ['Contrôles R1 à R7', 'Demande acceptable'];
+            $lignes[] = ['Sous-total des nuits (R5 et R6)', $sousTotal];
+        }
 
         $this->afficherPage([
             'saisie' => $saisie,
@@ -91,7 +145,8 @@ final class DevisController
             'resultat' => [
                 'erreurs' => $erreurs,
                 'lignes' => $lignes,
-                'detail' => [],
+                'detail' => $detail,
+                'saison' => $saisons,
                 'reservable' => false,
             ],
         ]);
