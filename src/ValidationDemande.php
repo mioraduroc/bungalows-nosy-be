@@ -54,7 +54,7 @@ final class ValidationDemande
     {
         $erreurs = [];
 
-        if ($adultes === 0) {
+        if ($adultes < 1) {
             $erreurs[] = 'Il faut au moins un adulte.';
         }
 
