@@ -54,3 +54,7 @@
 **Cause :** l'ancien serveur PHP tournait sur le port 8000 ou le dossier public lancé n'était pas celui du projet.
 **Correction :** arrêter les anciens processus, lancer `php -S localhost:8000 -t public` depuis la racine du projet et vérifier avec `curl`.
 **Leçon :** redémarrer le serveur après une modification d'architecture évite de confondre erreur réelle et ancien processus.
+
+### Vérification de R5 — 18/12/2026 à 14:47 (heure de Madagascar)
+
+Les commandes `curl` ont vérifié les coefficients aux limites des saisons : 5 janvier et 15 décembre à 150 % ; 6 janvier, 30 avril, 1er et 14 décembre à 100 % ; 1er mai, 14 juillet, 16 septembre et 30 novembre à 120 % ; 15 juillet et 15 septembre à 150 %. Les coefficients par nuit se sont affichés comme attendu. La date de départ n'est pas comptée comme une nuit.
