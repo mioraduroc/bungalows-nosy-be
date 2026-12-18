@@ -34,8 +34,10 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 | Niveau | Hash relu | Remarque faite à l'autre | Suite donnée (hash) |
 |---|---|---|---|
 | 1 | | | |
-| 2 | | | |
+| 2 | `d0b51ea` | Relecture de `Remise.php`, `TaxeSejour.php`, `Acompte.php` et du branchement dans `DevisController` : priorité à la remise de durée en cas d'égalité ; taxe limitée à 7 nuits ; acompte entier si arrivée dans moins de 7 jours, sinon 30 % arrondis au millier et plafonnés au net. Aucun défaut relevé dans ces règles lors de cette lecture. | Aucun changement demandé |
 | 3 | | | |
+
+Note de suivi : les relectures croisées des niveaux 1, 2 et 3 restent à effectuer avec le binôme. Les hashes et remarques seront renseignés après la lecture effective de son code.
 
 ## Étiquettes de fin de niveau posées par moi
 
@@ -43,7 +45,7 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 |---|---|---|
 | 1 | `niveau-1` | `7868804` |
 | 2 | `niveau-2` | `b1de1f5` |
-| 3 | `niveau-3` | |
+| 3 | `niveau-3` | `4e0266b` |
 
 
 
