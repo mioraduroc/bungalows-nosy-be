@@ -3,14 +3,17 @@ declare(strict_types=1);
 
 namespace Bungalows\Controller;
 
+use Bungalows\Acompte;
 use Bungalows\Base;
 use Bungalows\Dates;
 use Bungalows\Disponibilite;
 use Bungalows\Model\BungalowRepository;
 use Bungalows\Model\DisponibiliteRepository;
 use Bungalows\Model\ReservationRepository;
-use Bungalows\ValidationDemande;
+use Bungalows\Remise;
 use Bungalows\Tarification;
+use Bungalows\TaxeSejour;
+use Bungalows\ValidationDemande;
 use Flight;
 
 final class DevisController
@@ -65,6 +68,10 @@ final class DevisController
             }
         }
 
+        // R2 et R7 : contrôlés seulement si la demande est valide.
+        // Les deux refus peuvent s'afficher ensemble.
+        $tarification = new Tarification();
+
         if ($datesValides && $bungalow !== null && $erreurs === []) {
             $disponibilite = new Disponibilite(
                 new DisponibiliteRepository($db)
@@ -80,24 +87,13 @@ final class DevisController
                 $erreurs[] =
                     'Le bungalow est déjà réservé ou fermé pendant cette période.';
             }
-        }
-
-        // R7 : vérifie la durée minimale seulement après les contrôles valides
-        // du niveau 1 (dates, bungalow, capacité, durée maximale, disponibilité).
-        $tarification = new Tarification();
-
-        if ($erreurs === []) {
-            $nombreNuits = Dates::ecartJours(
-                $saisie['arrivee'],
-                $saisie['depart']
-            );
 
             $nuitsMinimum = $tarification->nuitsMinimum(
                 $saisie['arrivee'],
                 $saisie['depart']
             );
 
-            if ($nombreNuits < $nuitsMinimum) {
+            if (Dates::ecartJours($saisie['arrivee'], $saisie['depart']) < $nuitsMinimum) {
                 $erreurs[] = "Ce séjour doit durer au moins {$nuitsMinimum} nuits.";
             }
         }
@@ -134,9 +130,39 @@ final class DevisController
 
         $lignes = [];
 
-        if ($erreurs === []) {
-            $lignes[] = ['Contrôles R1 à R7', 'Demande acceptable'];
-            $lignes[] = ['Sous-total des nuits (R5 et R6)', $sousTotal];
+        if ($erreurs === [] && $bungalow !== null) {
+            $nombreNuits = count($detail);
+            $aUneNuitHauteSaison = in_array(150, array_column($saisons, 1), true);
+            $sejoursTermines = (new ReservationRepository($db))
+                ->compterSejoursTermines($saisie['email'], $jour);
+
+            // R8 à R10 : la remise la plus forte.
+            $remise = (new Remise())->meilleure(
+                $sousTotal,
+                $nombreNuits,
+                $sejoursTermines,
+                $aUneNuitHauteSaison
+            );
+            $net = $sousTotal - $remise['montant'];
+
+            // R11 et R12.
+            $taxe = (new TaxeSejour())->montant($saisie['adultes'], $nombreNuits);
+            $acompte = (new Acompte())->montant($net, $saisie['arrivee'], $jour);
+
+            $libelleRemise = $remise['pourcentage'] > 0
+                ? "Remise {$remise['type']} ({$remise['pourcentage']} %)"
+                : 'Remise';
+
+            $lignes = [
+                ['Résultat', 'Demande acceptable'],
+                ['Nombre de nuits', (string) $nombreNuits],
+                ['Sous-total des nuits', $sousTotal],
+                [$libelleRemise, $remise['pourcentage'] > 0 ? $remise['montant'] : 'aucune'],
+                ['Net', $net],
+                ['Taxe de séjour (à payer sur place)', $taxe],
+                ['Total', $net + $taxe],
+                ['Acompte à verser', $acompte],
+            ];
         }
 
         $this->afficherPage([
