@@ -19,7 +19,7 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 |---|---|---|---|---|---|---|
 | 1 | 18/12/2026, 11:30 | 1 | Validation des dates (R1) | 3a1ecc0 | Arrivée passée refusée ; départ égal à l’arrivée refusé ; 30 février refusé en arrivée et en départ ; arrivée le jour simulé acceptée | Les essais confirment R1  |
 | 2 | 18/12/2026, 12:55 | 1 | Contrôles de capacité R3, adulte et durée R4, architecture MVC | fffefed | Vanille 2 adultes / 5 enfants : refus capacité ; 2 / 4 : accepté ; 0 / 1 : refus adulte ; 31 nuits : refus durée ; bungalow 99 : refus inexistant | Séparation des routes, du contrôleur, des repositories et de la validation ; le contrôleur garde les routes courtes |
-| 3 | | | | | | |
+| 3 | 18/12/2026, 13:10 | 1 | Correction finale du contrôle adulte R4 | 4c092f5 | Adultes négatifs refusés ; adultes zéro refusés ; syntaxe PHP vérifiée | La validation utilise maintenant `adultes < 1` au lieu de `adultes === 0` |
 
 ## Relectures croisées
 
