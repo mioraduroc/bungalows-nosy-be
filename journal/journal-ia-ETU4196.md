@@ -26,12 +26,15 @@ Copiez ce modèle sous le nom `journal-ia-ETU` suivi de **votre** numéro, par e
 | 5 | 18/12/2026, 15:41 | Claude Code, Claude Sonnet 5.5 | Coder l'acompte R12 | Gardée (code écrit par l'IA dans `src/Acompte.php`) | Aucune | Testée par l'IA : exemples du sujet et limite des 7 jours | `19b5423` |
 | 6 | 18/12/2026, 15:43 | Claude Code, Claude Sonnet 5.5 | Fusionner les branches du niveau 2 dans `dev` | Gardée (fusion faite par l'IA) | Aucune | Testée par l'IA : syntaxe, sous-totaux, séjour minimal | `936844c` |
 | 7 | 18/12/2026, 15:47 | Claude Code, Claude Sonnet 5.5 | Relire le code, corriger R7 et brancher R8 à R12 dans la page | Gardée (bug R7 signalé et contrôleur modifié par l'IA) | Aucune | Testée par l'IA : exemples A à H et D2, refus R2 et R7 ensemble | `d0b51ea` |
+| 8 | 18/12/2026, 16:41 | Claude Code, Claude Sonnet 5.5 | Coder les seuils d'annulation en haute saison R14 | Rejetée à la fusion (la version de Miora, R13 et R14, a été gardée) | Aucune | Testée par l'IA : 16 cas aux limites des seuils | `a4b74e5` |
+| 9 | 18/12/2026, 16:42 | Claude Code, Claude Sonnet 5.5 | Coder la réservation sûre R15, la route `POST /reserver` et `concurrence.php` | Gardée (code écrit par l'IA) | Aucune | Testée par l'IA : `concurrence.php`, doublon refusé, six demandes simultanées pour une seule réservation | `8f65db7` |
+| 10 | 18/12/2026, 16:43 | Claude Code, Claude Sonnet 5.5 | Fusionner le niveau 3 dans `dev`, résoudre les conflits et poser `niveau-3` | Gardée (fusion et résolution des conflits par l'IA) | Aucune | Testée par l'IA : annulations du sujet, `concurrence.php`, exemples des niveaux 1 et 2 | `4e0266b` |
 
 ## Bilan personnel (trois à cinq lignes)
 
-1. Un cas où l'IA s'est trompée, et comment vous l'avez repéré :
-2. Une chose comprise grâce à elle :
-3. Une règle (R1 à R15) que vous savez maintenant expliquer sans elle :
+1. Un cas où l'IA s'est trompée, et comment vous l'avez repéré : (proposition à confirmer) l'IA a codé R14 dans `Annulation.php` alors que Miora codait déjà R13 et R14 ; le conflit est apparu à la fusion et la version de Miora a été gardée.
+2. Une chose comprise grâce à elle : (proposition à confirmer) `BEGIN IMMEDIATE` verrouille la base avant la vérification de disponibilité, ce qui empêche deux clients de réserver le même bungalow.
+3. Une règle (R1 à R15) que vous savez maintenant expliquer sans elle : (proposition à confirmer) R11 : la taxe est de 2 000 Ar par adulte et par nuit, sur les 7 premières nuits au plus ; les enfants ne la paient pas.
 
 ## Déclaration
 
